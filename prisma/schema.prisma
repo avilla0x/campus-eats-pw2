@@ -29,6 +29,7 @@ model Usuario {
   email        String   @unique
   passwordHash String                   // TODO semana 8: guardar el hash de bcrypt
   rol          Rol      @default(CLIENTE)
+  telefono     String?                  // semana 9: para el SMS cuando el pedido pasa a LISTO
   creadoEn     DateTime @default(now())  // lo pone la base, no tu código
   pedidos      Pedido[]
 }

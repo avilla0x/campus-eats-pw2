@@ -4,6 +4,7 @@
 // y lo resuelve el manejador central (src/middlewares/errores.js).
 // req.params.id ya llega como número: lo convirtió .toInt() en la ruta.
 import * as servicio from '../services/productos.service.js';
+import { precioEnDolares } from '../services/tasas.service.js';
 
 export async function listar(req, res, next) {
   try {
@@ -54,6 +55,16 @@ export async function eliminar(req, res, next) {
   try {
     await servicio.eliminar(Number(req.params.id));
     res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function precioUsd(req, res, next) {
+  try {
+    const producto = await servicio.buscarPorId(Number(req.params.id)); // 404 si no existe (lo lanza el service)
+    const { usd, fuente } = await precioEnDolares(producto.precio);
+    res.json({ id: producto.id, nombre: producto.nombre, precioCop: producto.precio, usd, fuente });
   } catch (error) {
     next(error);
   }

@@ -17,6 +17,7 @@ import * as controlador from '../controllers/productos.controller.js';
 import { validar } from '../middlewares/validar.js';
 import { requiereApiKey } from '../middlewares/apiKey.js';
 import { autenticar, permitirRoles } from '../middlewares/auth.js';
+import { subirImagen } from '../middlewares/subirImagen.js';
 
 const router = Router();
 
@@ -85,5 +86,11 @@ router.patch(
   validar,
   controlador.ajustarStock
 );
+
+// Semana 9 · Parte B: subir la foto del producto (solo ADMIN).
+router.post('/:id/imagen', soloAdmin, idValido, validar, subirImagen.single('imagen'), controlador.subirFoto);
+
+// Semana 9 · Parte C paso 6: precio en dólares, pública (consulta un servicio externo).
+router.get('/:id/precio-usd', idValido, validar, controlador.precioUsd);
 
 export default router;

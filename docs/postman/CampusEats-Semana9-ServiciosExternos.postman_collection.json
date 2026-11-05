@@ -1,0 +1,210 @@
+{
+  "info": {
+    "name": "CampusEats API - Servicios externos",
+    "description": "Programación Web 2 · Semana 9: correo (Nodemailer), archivos (Multer), SMS simulado y precio en dólares.\nAntes de usarla: npm run dev (http://localhost:3000) y haber corrido `npx prisma db seed`.\nCorre primero \"1. Login\" (guarda token_admin y token_cliente), luego el resto en orden.\nPara \"Subir foto\" adjunta un archivo en el campo imagen desde la pestaña Body > form-data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "token_admin", "value": "" },
+    { "key": "token_cliente", "value": "" },
+    { "key": "pedido_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login",
+      "item": [
+        {
+          "name": "Login ADMIN (guarda token_admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_admin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@campuseats.co\",\n  \"password\": \"admin1234\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login CLIENTE (guarda token_cliente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_cliente', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"ana@ucaldas.edu.co\",\n  \"password\": \"ana12345\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Servicios externos",
+      "item": [
+        {
+          "name": "Crear pedido (dispara el correo de confirmación)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pedido_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_cliente}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [\n    { \"productoId\": 1, \"cantidad\": 1 }\n  ]\n}" },
+            "url": { "raw": "{{base_url}}/api/pedidos", "host": ["{{base_url}}"], "path": ["api", "pedidos"] },
+            "description": "Revisa la consola del servidor: imprime la URL de Ethereal con la vista previa del correo."
+          }
+        },
+        {
+          "name": "Subir foto del producto (ADMIN, 200)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 200', () => pm.response.to.have.status(200));", "pm.test('Trae imagenUrl', () => pm.expect(pm.response.json()).to.have.property('imagenUrl'));"] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "imagen", "type": "file", "src": [] }]
+            },
+            "url": { "raw": "{{base_url}}/api/productos/1/imagen", "host": ["{{base_url}}"], "path": ["api", "productos", "1", "imagen"] },
+            "description": "Adjunta un JPG/PNG/WebP de menos de 2 MB en el campo \"imagen\"."
+          }
+        },
+        {
+          "name": "Subir foto que no es imagen (415)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 415', () => pm.response.to.have.status(415));"] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "imagen", "type": "file", "src": [] }] },
+            "url": { "raw": "{{base_url}}/api/productos/1/imagen", "host": ["{{base_url}}"], "path": ["api", "productos", "1", "imagen"] },
+            "description": "Ejercicio parte B: adjunta un PDF renombrado a .png. El fileFilter solo mira el mimetype declarado, así que esto expone su límite."
+          }
+        },
+        {
+          "name": "Subir foto de más de 2 MB (413)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 413', () => pm.response.to.have.status(413));"] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "imagen", "type": "file", "src": [] }] },
+            "url": { "raw": "{{base_url}}/api/productos/1/imagen", "host": ["{{base_url}}"], "path": ["api", "productos", "1", "imagen"] },
+            "description": "Adjunta una imagen de más de 2 MB. Debe venir del manejador de errores (multer.MulterError), no de un 500."
+          }
+        },
+        {
+          "name": "Subir foto con token CLIENTE (403)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 403', () => pm.response.to.have.status(403));"] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_cliente}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "imagen", "type": "file", "src": [] }] },
+            "url": { "raw": "{{base_url}}/api/productos/1/imagen", "host": ["{{base_url}}"], "path": ["api", "productos", "1", "imagen"] }
+          }
+        },
+        {
+          "name": "Pasar pedido a LISTO (dispara el SMS)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 200', () => pm.response.to.have.status(200));", "pm.test('Queda en LISTO', () => pm.expect(pm.response.json().estado).to.equal('LISTO'));"] } }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"PREPARANDO\"\n}" },
+            "url": { "raw": "{{base_url}}/api/pedidos/{{pedido_id}}/estado", "host": ["{{base_url}}"], "path": ["api", "pedidos", "{{pedido_id}}", "estado"] },
+            "description": "Corre esta petición dos veces: primero PREPARANDO y luego LISTO (edita el body). Si el usuario tiene telefono, revisa la consola: [SMS simulado]."
+          }
+        },
+        {
+          "name": "Precio en dólares de un producto (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae precioCop y usd', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('precioCop');",
+                  "  pm.expect(body).to.have.property('usd');",
+                  "  pm.expect(body).to.have.property('fuente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/api/productos/1/precio-usd", "host": ["{{base_url}}"], "path": ["api", "productos", "1", "precio-usd"] },
+            "description": "Pública, sin token. Si TASAS_API_URL no responde a tiempo, usd queda en null y fuente en \"no-disponible\" (nunca 500)."
+          }
+        },
+        {
+          "name": "Precio en dólares de un producto que no existe (404)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 404', () => pm.response.to.have.status(404));"] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/api/productos/999999/precio-usd", "host": ["{{base_url}}"], "path": ["api", "productos", "999999", "precio-usd"] }
+          }
+        },
+        {
+          "name": "Precio en dólares con id inválido (400)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 400', () => pm.response.to.have.status(400));"] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/api/productos/abc/precio-usd", "host": ["{{base_url}}"], "path": ["api", "productos", "abc", "precio-usd"] }
+          }
+        }
+      ]
+    }
+  ]
+}

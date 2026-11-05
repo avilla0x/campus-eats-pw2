@@ -3,12 +3,13 @@
 import { prisma } from '../db.js';
 import { conflicto, noEncontrado } from '../errores.js';
 import { enviarConfirmacionPedido } from './email.service.js';
+import { enviarSms } from './sms.service.js';
 
 const ESTADOS = ['RECIBIDO', 'PREPARANDO', 'LISTO', 'ENTREGADO', 'CANCELADO'];
 const ESTADOS_FINALES = ['ENTREGADO', 'CANCELADO'];
 
 const resumenPedido = {
-  usuario: { select: { nombre: true, email: true } },
+  usuario: { select: { nombre: true, email: true, telefono: true } },
   items: { include: { producto: { select: { nombre: true } } } },
 };
 
@@ -79,7 +80,17 @@ export async function cambiarEstado(id, estado) {
   if (ESTADOS_FINALES.includes(pedido.estado)) {
     throw conflicto(`Un pedido ${pedido.estado} ya no puede cambiar de estado`);
   }
-  return prisma.pedido.update({ where: { id }, data: { estado }, include: resumenPedido });
+
+  const actualizado = await prisma.pedido.update({ where: { id }, data: { estado }, include: resumenPedido });
+
+  // Igual que el correo: fuera del flujo principal, no revierte el cambio de estado si falla.
+  if (estado === 'LISTO' && actualizado.usuario.telefono) {
+    enviarSms(actualizado.usuario.telefono, `¡Tu pedido #${actualizado.id} está listo para recoger!`).catch((error) => {
+      console.error('No se pudo enviar el SMS de pedido listo:', error.message || error.code);
+    });
+  }
+
+  return actualizado;
 }
 
 export async function ventasDia() {
