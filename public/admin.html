@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>CampusEats — Panel de cocina (tiempo real)</title>
+  <link rel="stylesheet" href="/estilos.css" />
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <h1>👨‍🍳 CampusEats</h1>
+      <p>Panel de cocina — en vivo</p>
+    </header>
+
+    <section class="tarjeta">
+      <h2>Conexión</h2>
+      <div class="fila">
+        <input id="token" type="text" placeholder='Pega aquí tu JWT de ADMIN (sin "Bearer")' />
+        <button id="conectar">Conectar</button>
+      </div>
+      <div class="estado-conexion">
+        <span class="punto" id="punto-estado"></span>
+        <span id="estado">desconectado</span>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Actividad en vivo</h2>
+      <ul id="pedidos"></ul>
+    </section>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const inputToken = document.getElementById('token');
+    const spanEstado = document.getElementById('estado');
+    const puntoEstado = document.getElementById('punto-estado');
+    const listaPedidos = document.getElementById('pedidos');
+    let socket;
+
+    function marcarEstado(texto, clase) {
+      spanEstado.textContent = texto;
+      puntoEstado.className = 'punto' + (clase ? ` ${clase}` : '');
+    }
+
+    function agregarEvento(html, clase) {
+      const li = document.createElement('li');
+      li.className = clase;
+      li.innerHTML = html;
+      listaPedidos.prepend(li);
+    }
+
+    document.getElementById('conectar').addEventListener('click', () => {
+      const token = inputToken.value.trim();
+      if (!token) return alert('Pega tu token de ADMIN primero');
+
+      if (socket) socket.disconnect();
+      socket = io({ auth: { token } });
+
+      socket.on('connect', () => {
+        marcarEstado('conectado', 'conectado');
+      });
+
+      socket.on('connect_error', (error) => {
+        marcarEstado(`error de conexión: ${error.message}`, 'error');
+      });
+
+      // Solo llega a quien el servidor metió en la sala "admins" (según el rol del token).
+      // Un CLIENTE conectado con su propio token jamás recibe este evento.
+      socket.on('pedido:nuevo', (pedido) => {
+        agregarEvento(
+          `<span>🆕 Pedido #${pedido.id} — ${pedido.usuario?.nombre ?? 'cliente'}</span><span class="chip RECIBIDO">$${pedido.total}</span>`,
+          'evento-nuevo'
+        );
+      });
+
+      // Reto 2: a diferencia de Ana (que solo ve SU pedido por estar en su propia sala),
+      // el admin recibe el estado de CUALQUIER pedido, por eso necesita el usuarioId para saber de quién es.
+      socket.on('pedido:estado', (pedido) => {
+        agregarEvento(
+          `<span>🔄 Pedido #${pedido.id} (usuario ${pedido.usuarioId})</span><span class="chip ${pedido.estado}">${pedido.estado}</span>`,
+          'evento-estado'
+        );
+      });
+
+      // Reto 1: mensaje de un cliente preguntando algo a la cocina.
+      socket.on('mensaje-cliente', ({ de, mensaje }) => {
+        agregarEvento(`<span>💬 Usuario ${de}: ${mensaje}</span>`, 'evento-mensaje');
+      });
+
+      socket.on('disconnect', () => {
+        marcarEstado('desconectado', '');
+      });
+    });
+  </script>
+</body>
+</html>

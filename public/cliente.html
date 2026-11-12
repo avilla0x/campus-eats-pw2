@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>CampusEats — Cliente (tiempo real)</title>
+  <link rel="stylesheet" href="/estilos.css" />
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <h1>🍽️ CampusEats</h1>
+      <p>Mis pedidos en vivo</p>
+    </header>
+
+    <section class="tarjeta">
+      <h2>Conexión</h2>
+      <div class="fila">
+        <input id="token" type="text" placeholder='Pega aquí tu JWT (sin "Bearer")' />
+        <button id="conectar">Conectar</button>
+      </div>
+      <div class="estado-conexion">
+        <span class="punto" id="punto-estado"></span>
+        <span id="estado">desconectado</span>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Mis pedidos</h2>
+      <ul id="pedidos"></ul>
+    </section>
+
+    <section class="tarjeta">
+      <h2>💬 Preguntar a la cocina</h2>
+      <div class="fila">
+        <input id="pregunta" type="text" placeholder="¿Cuánto falta?" />
+        <button id="preguntar" class="secundario">Preguntar</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const inputToken = document.getElementById('token');
+    const spanEstado = document.getElementById('estado');
+    const puntoEstado = document.getElementById('punto-estado');
+    const listaPedidos = document.getElementById('pedidos');
+    let socket;
+
+    function marcarEstado(texto, clase) {
+      spanEstado.textContent = texto;
+      puntoEstado.className = 'punto' + (clase ? ` ${clase}` : '');
+    }
+
+    function filaPedido(pedido) {
+      return `<span>Pedido #${pedido.id}</span><span class="chip ${pedido.estado}">${pedido.estado}</span>`;
+    }
+
+    // Paso 5: la API es la fuente de verdad. El socket solo actualiza
+    // las líneas que ya están en pantalla; no inventa datos por su cuenta.
+    async function cargarMisPedidos() {
+      const token = inputToken.value.trim();
+      const respuesta = await fetch('/api/pedidos/mios?porPagina=5', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const { datos } = await respuesta.json();
+      listaPedidos.innerHTML = '';
+      for (const pedido of datos) {
+        const li = document.createElement('li');
+        li.id = `pedido-${pedido.id}`;
+        li.innerHTML = filaPedido(pedido);
+        listaPedidos.appendChild(li);
+      }
+    }
+
+    function actualizarLineaPedido(pedido) {
+      const li = document.getElementById(`pedido-${pedido.id}`);
+      if (li) li.innerHTML = filaPedido(pedido);
+    }
+
+    document.getElementById('conectar').addEventListener('click', () => {
+      const token = inputToken.value.trim();
+      if (!token) return alert('Pega tu token primero');
+
+      if (socket) socket.disconnect();
+      socket = io({ auth: { token } });
+
+      socket.on('connect', () => {
+        marcarEstado('conectado', 'conectado');
+        cargarMisPedidos(); // al conectar Y al reconectar: re-sincroniza con la API
+      });
+
+      socket.on('connect_error', (error) => {
+        marcarEstado(`error de conexión: ${error.message}`, 'error');
+      });
+
+      socket.on('pedido:estado', (pedido) => {
+        actualizarLineaPedido(pedido);
+      });
+
+      socket.on('disconnect', () => {
+        marcarEstado('desconectado', '');
+      });
+    });
+
+    // Reto 1: el servidor reenvía esto a la cocina como "mensaje-cliente"; el "de" lo pone
+    // el servidor a partir del token, este formulario solo manda el texto.
+    document.getElementById('preguntar').addEventListener('click', () => {
+      const inputPregunta = document.getElementById('pregunta');
+      const texto = inputPregunta.value.trim();
+      if (!socket || !socket.connected) return alert('Conéctate primero');
+      if (!texto) return;
+      socket.emit('ping-cocina', texto);
+      inputPregunta.value = '';
+    });
+  </script>
+</body>
+</html>

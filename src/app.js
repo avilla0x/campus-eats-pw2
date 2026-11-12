@@ -26,6 +26,9 @@ app.use('/api/pedidos', pedidosRouter);
 app.use('/api/reportes', reportesRouter);
 app.use('/api/usuarios', usuariosRouter);
 
+// Semana 10: las páginas de demostración del tiempo real (cliente.html, admin.html)
+app.use(express.static('public'));
+
 // 404 para rutas inexistentes (después de todas las rutas)
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 

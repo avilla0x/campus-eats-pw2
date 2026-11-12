@@ -1,6 +1,6 @@
 # CampusEats
 
-API REST para el proyecto de Programación Web 2 (hasta semana 9: servicios externos). Node.js + Express + Prisma 7 + PostgreSQL.
+API REST para el proyecto de Programación Web 2 (hasta semana 10: tiempo real con Socket.IO). Node.js + Express + Prisma 7 + PostgreSQL.
 
 ## Arranque desde cero
 
@@ -49,6 +49,18 @@ src/
 - `GET /api/reportes/ventas-dia` (ADMIN)
 - `POST /api/productos/:id/imagen` (ADMIN, `multipart/form-data` con campo `imagen`)
 - `GET /api/productos/:id/precio-usd` (público)
+
+## Tiempo real (semana 10)
+
+- **Socket.IO montado en el mismo servidor** (`src/server.js` + `src/tiemporeal.js`): el servidor HTTP se crea manualmente con `http.createServer(app)` y Express y Socket.IO comparten el mismo puerto.
+- **Autenticación en el handshake**: el JWT de la semana 8 viaja en `auth.token` (sin el prefijo `Bearer`) y se verifica en `io.use` antes de aceptar la conexión. Sin token o con token inválido, la conexión se rechaza (`connect_error`).
+- **Salas (rooms)**, decididas siempre por el servidor a partir del token, nunca por un dato que mande el cliente: `usuario:<id>` (uno por cliente) y `admins` (todos los ADMIN).
+- **Eventos emitidos desde `pedidos.service.js`**, siempre después de guardar en la base de datos:
+  - `pedido:nuevo` → sala `admins`. Lo recibe la cocina cuando se crea un pedido. **Quién NO debe recibirlo:** el cliente que lo creó ni ningún otro cliente — solo quienes el servidor unió a la sala `admins` por tener `rol: ADMIN` en su token.
+  - `pedido:estado` → sala `usuario:<id>` del dueño del pedido. **Quién NO debe recibirlo:** cualquier otro cliente distinto del dueño, aunque esté conectado al mismo tiempo (por ejemplo, Beto nunca ve los cambios de los pedidos de Ana).
+- **Páginas de demostración** en `public/` (servidas como estáticos por Express): `cliente.html` carga el estado inicial por REST (`GET /api/pedidos/mios`) y usa el socket solo para actualizar lo que ya está en pantalla; `admin.html` escucha `pedido:nuevo`, `pedido:estado` y `mensaje-cliente` para el tablero de cocina. Socket.IO no guarda historial: lo que pasó mientras el cliente estaba desconectado solo se recupera por REST, nunca por el socket.
+- **Reto 1 (preguntar a la cocina)**: desde `cliente.html` se emite `ping-cocina` con el texto; el servidor (`src/tiemporeal.js`) valida que sea texto no vacío, toma el `de` del token (nunca del navegador) y reenvía `mensaje-cliente` a la sala `admins`.
+- **Reto 2 (tablero completo del admin)**: al cambiar el estado de un pedido, además de avisar al dueño también se avisa a la sala `admins` (incluyendo el `usuarioId`, que el admin necesita para saber de quién es el pedido; Ana no lo necesita porque su propia sala ya la identifica).
 
 ## Servicios externos (semana 9)
 

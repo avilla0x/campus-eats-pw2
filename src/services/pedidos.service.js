@@ -4,6 +4,7 @@ import { prisma } from '../db.js';
 import { conflicto, noEncontrado } from '../errores.js';
 import { enviarConfirmacionPedido } from './email.service.js';
 import { enviarSms } from './sms.service.js';
+import { notificarUsuario, notificarAdmins } from '../tiemporeal.js';
 
 const ESTADOS = ['RECIBIDO', 'PREPARANDO', 'LISTO', 'ENTREGADO', 'CANCELADO'];
 const ESTADOS_FINALES = ['ENTREGADO', 'CANCELADO'];
@@ -44,6 +45,9 @@ export async function crear({ usuarioId, items }) {
   enviarConfirmacionPedido(pedido.usuario.email, pedido).catch((error) => {
     console.error('No se pudo enviar el email de confirmación:', error.message || error.code);
   });
+
+  // Aviso en tiempo real: solo la cocina (sala "admins") se entera de que hay un pedido nuevo.
+  notificarAdmins('pedido:nuevo', pedido);
 
   return pedido;
 }
@@ -89,6 +93,12 @@ export async function cambiarEstado(id, estado) {
       console.error('No se pudo enviar el SMS de pedido listo:', error.message || error.code);
     });
   }
+
+  // Aviso en tiempo real: el dueño del pedido (sala "usuario:<id>") lo recibe para actualizar su pantalla...
+  notificarUsuario(actualizado.usuarioId, 'pedido:estado', actualizado);
+  // ...y la cocina (sala "admins") también, para su tablero (reto 2). Ana no necesita el usuarioId
+  // porque la sala ya la identifica; el admin sí, porque un solo evento le llega de cualquier cliente.
+  notificarAdmins('pedido:estado', actualizado);
 
   return actualizado;
 }
