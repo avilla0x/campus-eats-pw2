@@ -40,6 +40,7 @@ export type UsuarioMinAggregateOutputType = {
   email: string | null
   passwordHash: string | null
   rol: $Enums.Rol | null
+  telefono: string | null
   creadoEn: Date | null
 }
 
@@ -49,6 +50,7 @@ export type UsuarioMaxAggregateOutputType = {
   email: string | null
   passwordHash: string | null
   rol: $Enums.Rol | null
+  telefono: string | null
   creadoEn: Date | null
 }
 
@@ -58,6 +60,7 @@ export type UsuarioCountAggregateOutputType = {
   email: number
   passwordHash: number
   rol: number
+  telefono: number
   creadoEn: number
   _all: number
 }
@@ -77,6 +80,7 @@ export type UsuarioMinAggregateInputType = {
   email?: true
   passwordHash?: true
   rol?: true
+  telefono?: true
   creadoEn?: true
 }
 
@@ -86,6 +90,7 @@ export type UsuarioMaxAggregateInputType = {
   email?: true
   passwordHash?: true
   rol?: true
+  telefono?: true
   creadoEn?: true
 }
 
@@ -95,6 +100,7 @@ export type UsuarioCountAggregateInputType = {
   email?: true
   passwordHash?: true
   rol?: true
+  telefono?: true
   creadoEn?: true
   _all?: true
 }
@@ -191,6 +197,7 @@ export type UsuarioGroupByOutputType = {
   email: string
   passwordHash: string
   rol: $Enums.Rol
+  telefono: string | null
   creadoEn: Date
   _count: UsuarioCountAggregateOutputType | null
   _avg: UsuarioAvgAggregateOutputType | null
@@ -223,6 +230,7 @@ export type UsuarioWhereInput = {
   email?: Prisma.StringFilter<"Usuario"> | string
   passwordHash?: Prisma.StringFilter<"Usuario"> | string
   rol?: Prisma.EnumRolFilter<"Usuario"> | $Enums.Rol
+  telefono?: Prisma.StringNullableFilter<"Usuario"> | string | null
   creadoEn?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   pedidos?: Prisma.PedidoListRelationFilter
 }
@@ -233,6 +241,7 @@ export type UsuarioOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   rol?: Prisma.SortOrder
+  telefono?: Prisma.SortOrderInput | Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
   pedidos?: Prisma.PedidoOrderByRelationAggregateInput
 }
@@ -246,6 +255,7 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   nombre?: Prisma.StringFilter<"Usuario"> | string
   passwordHash?: Prisma.StringFilter<"Usuario"> | string
   rol?: Prisma.EnumRolFilter<"Usuario"> | $Enums.Rol
+  telefono?: Prisma.StringNullableFilter<"Usuario"> | string | null
   creadoEn?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   pedidos?: Prisma.PedidoListRelationFilter
 }, "id" | "email">
@@ -256,6 +266,7 @@ export type UsuarioOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   rol?: Prisma.SortOrder
+  telefono?: Prisma.SortOrderInput | Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
   _count?: Prisma.UsuarioCountOrderByAggregateInput
   _avg?: Prisma.UsuarioAvgOrderByAggregateInput
@@ -273,6 +284,7 @@ export type UsuarioScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"Usuario"> | string
   passwordHash?: Prisma.StringWithAggregatesFilter<"Usuario"> | string
   rol?: Prisma.EnumRolWithAggregatesFilter<"Usuario"> | $Enums.Rol
+  telefono?: Prisma.StringNullableWithAggregatesFilter<"Usuario"> | string | null
   creadoEn?: Prisma.DateTimeWithAggregatesFilter<"Usuario"> | Date | string
 }
 
@@ -281,6 +293,7 @@ export type UsuarioCreateInput = {
   email: string
   passwordHash: string
   rol?: $Enums.Rol
+  telefono?: string | null
   creadoEn?: Date | string
   pedidos?: Prisma.PedidoCreateNestedManyWithoutUsuarioInput
 }
@@ -291,6 +304,7 @@ export type UsuarioUncheckedCreateInput = {
   email: string
   passwordHash: string
   rol?: $Enums.Rol
+  telefono?: string | null
   creadoEn?: Date | string
   pedidos?: Prisma.PedidoUncheckedCreateNestedManyWithoutUsuarioInput
 }
@@ -300,6 +314,7 @@ export type UsuarioUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedidos?: Prisma.PedidoUpdateManyWithoutUsuarioNestedInput
 }
@@ -310,6 +325,7 @@ export type UsuarioUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pedidos?: Prisma.PedidoUncheckedUpdateManyWithoutUsuarioNestedInput
 }
@@ -320,6 +336,7 @@ export type UsuarioCreateManyInput = {
   email: string
   passwordHash: string
   rol?: $Enums.Rol
+  telefono?: string | null
   creadoEn?: Date | string
 }
 
@@ -328,6 +345,7 @@ export type UsuarioUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -337,6 +355,7 @@ export type UsuarioUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -346,6 +365,7 @@ export type UsuarioCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   rol?: Prisma.SortOrder
+  telefono?: Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
 }
 
@@ -359,6 +379,7 @@ export type UsuarioMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   rol?: Prisma.SortOrder
+  telefono?: Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
 }
 
@@ -368,6 +389,7 @@ export type UsuarioMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   rol?: Prisma.SortOrder
+  telefono?: Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
 }
 
@@ -386,6 +408,10 @@ export type StringFieldUpdateOperationsInput = {
 
 export type EnumRolFieldUpdateOperationsInput = {
   set?: $Enums.Rol
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -419,6 +445,7 @@ export type UsuarioCreateWithoutPedidosInput = {
   email: string
   passwordHash: string
   rol?: $Enums.Rol
+  telefono?: string | null
   creadoEn?: Date | string
 }
 
@@ -428,6 +455,7 @@ export type UsuarioUncheckedCreateWithoutPedidosInput = {
   email: string
   passwordHash: string
   rol?: $Enums.Rol
+  telefono?: string | null
   creadoEn?: Date | string
 }
 
@@ -452,6 +480,7 @@ export type UsuarioUpdateWithoutPedidosInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -461,6 +490,7 @@ export type UsuarioUncheckedUpdateWithoutPedidosInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -501,6 +531,7 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   email?: boolean
   passwordHash?: boolean
   rol?: boolean
+  telefono?: boolean
   creadoEn?: boolean
   pedidos?: boolean | Prisma.Usuario$pedidosArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
@@ -512,6 +543,7 @@ export type UsuarioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   email?: boolean
   passwordHash?: boolean
   rol?: boolean
+  telefono?: boolean
   creadoEn?: boolean
 }, ExtArgs["result"]["usuario"]>
 
@@ -521,6 +553,7 @@ export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   email?: boolean
   passwordHash?: boolean
   rol?: boolean
+  telefono?: boolean
   creadoEn?: boolean
 }, ExtArgs["result"]["usuario"]>
 
@@ -530,10 +563,11 @@ export type UsuarioSelectScalar = {
   email?: boolean
   passwordHash?: boolean
   rol?: boolean
+  telefono?: boolean
   creadoEn?: boolean
 }
 
-export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "email" | "passwordHash" | "rol" | "creadoEn", ExtArgs["result"]["usuario"]>
+export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "email" | "passwordHash" | "rol" | "telefono" | "creadoEn", ExtArgs["result"]["usuario"]>
 export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pedidos?: boolean | Prisma.Usuario$pedidosArgs<ExtArgs>
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
@@ -552,6 +586,7 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     email: string
     passwordHash: string
     rol: $Enums.Rol
+    telefono: string | null
     creadoEn: Date
   }, ExtArgs["result"]["usuario"]>
   composites: {}
@@ -982,6 +1017,7 @@ export interface UsuarioFieldRefs {
   readonly email: Prisma.FieldRef<"Usuario", 'String'>
   readonly passwordHash: Prisma.FieldRef<"Usuario", 'String'>
   readonly rol: Prisma.FieldRef<"Usuario", 'Rol'>
+  readonly telefono: Prisma.FieldRef<"Usuario", 'String'>
   readonly creadoEn: Prisma.FieldRef<"Usuario", 'DateTime'>
 }
     

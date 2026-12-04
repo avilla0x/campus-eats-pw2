@@ -50,6 +50,7 @@ model Pedido {
   id        Int          @id @default(autoincrement())
   estado    EstadoPedido @default(RECIBIDO)
   total     Int                            // congelado al crear el pedido
+  pagoRef   String?                        // semana 11: transaccionId que devuelve el servicio de pagos
   creadoEn  DateTime     @default(now())
   usuarioId Int
   usuario   Usuario      @relation(fields: [usuarioId], references: [id])

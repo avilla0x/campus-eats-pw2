@@ -1,10 +1,12 @@
 // src/services/pedidos.service.js
 // Capa de negocio: pedidos, sus items y la transacción que los crea.
 import { prisma } from '../db.js';
-import { conflicto, noEncontrado } from '../errores.js';
-import { enviarConfirmacionPedido } from './email.service.js';
-import { enviarSms } from './sms.service.js';
+import { borrar, claveVentasHoy } from '../cache.js';
+import { conflicto, noEncontrado, ErrorHttp } from '../errores.js';
+import { cobrar, reembolsar } from '../clientes/pagos.cliente.js';
 import { notificarUsuario, notificarAdmins } from '../tiemporeal.js';
+// Semana 11: mismos nombres, otra procedencia. Ahora son peticiones HTTP al servicio de notificaciones
+import { enviarConfirmacionPedido, enviarSms } from '../clientes/notificaciones.cliente.js';
 
 const ESTADOS = ['RECIBIDO', 'PREPARANDO', 'LISTO', 'ENTREGADO', 'CANCELADO'];
 const ESTADOS_FINALES = ['ENTREGADO', 'CANCELADO'];
@@ -14,31 +16,82 @@ const resumenPedido = {
   items: { include: { producto: { select: { nombre: true } } } },
 };
 
+// Semana 11, paso 5: el total se calcula con los precios de la base ANTES de cobrar.
+// Si cambia el stock entre este cálculo y la transacción, la transacción es la que decide
+// (su updateMany con condición en el WHERE sigue siendo la única fuente de verdad del stock).
+async function calcularTotal(items) {
+  let total = 0;
+  for (const { productoId, cantidad } of items) {
+    const producto = await prisma.producto.findUnique({ where: { id: productoId } });
+    if (!producto) throw noEncontrado(`Producto ${productoId}`);
+    total += producto.precio * cantidad;
+  }
+  return total;
+}
+
+// Traduce las dos formas de "no se puede cobrar" a códigos que el cliente entienda:
+// 402 = el banco dijo que no. 503 = pagos no contestó (caído, lento, o cualquier otra rareza).
+async function cobrarPedido(usuarioId, total) {
+  const referencia = `u${usuarioId}-${Date.now()}`;
+  let pago;
+  try {
+    pago = await cobrar({ monto: total, referencia });
+  } catch (error) {
+    console.error('El servicio de pagos no respondió:', error.message);
+    throw new ErrorHttp(503, 'No se pudo procesar el pago en este momento, intenta de nuevo');
+  }
+
+  if (!pago.aprobado) {
+    throw new ErrorHttp(402, pago.motivo ?? 'El pago fue rechazado');
+  }
+
+  return pago;
+}
+
 export async function crear({ usuarioId, items }) {
-  const pedido = await prisma.$transaction(async (tx) => {
-    const itemsCreados = [];
-    let total = 0;
+  const total = await calcularTotal(items);
+  const pago = await cobrarPedido(usuarioId, total);
 
-    for (const { productoId, cantidad } of items) {
-      const producto = await tx.producto.findUnique({ where: { id: productoId } });
-      if (!producto) throw noEncontrado(`Producto ${productoId}`);
+  let pedido;
+  try {
+    pedido = await prisma.$transaction(async (tx) => {
+      const itemsCreados = [];
+      let totalTransaccion = 0;
 
-      const resultado = await tx.producto.updateMany({
-        where: { id: productoId, stock: { gte: cantidad } }, // condición en el WHERE: evita la carrera
-        data: { stock: { decrement: cantidad } },
-      });
-      if (resultado.count === 0) {
-        throw conflicto(`Stock insuficiente de "${producto.nombre}": hay ${producto.stock} y se piden ${cantidad}`);
+      for (const { productoId, cantidad } of items) {
+        const producto = await tx.producto.findUnique({ where: { id: productoId } });
+        if (!producto) throw noEncontrado(`Producto ${productoId}`);
+
+        const resultado = await tx.producto.updateMany({
+          where: { id: productoId, stock: { gte: cantidad } }, // condición en el WHERE: evita la carrera
+          data: { stock: { decrement: cantidad } },
+        });
+        if (resultado.count === 0) {
+          throw conflicto(`Stock insuficiente de "${producto.nombre}": hay ${producto.stock} y se piden ${cantidad}`);
+        }
+
+        totalTransaccion += producto.precio * cantidad;
+        itemsCreados.push({ productoId, cantidad, precioUnitario: producto.precio });
       }
 
-      total += producto.precio * cantidad;
-      itemsCreados.push({ productoId, cantidad, precioUnitario: producto.precio });
-    }
-
-    return tx.pedido.create({
-      data: { usuarioId, total, items: { create: itemsCreados } },
-      include: resumenPedido,
+      return tx.pedido.create({
+        data: { usuarioId, total: totalTransaccion, pagoRef: pago.transaccionId, items: { create: itemsCreados } },
+        include: resumenPedido,
+      });
     });
+  } catch (error) {
+    // Reto 2: el cobro sí pasó, pero el pedido no se pudo crear (p. ej. 41 empanadas y hay 40).
+    // Se pide la devolución sin bloquear el error original: Ana sigue viendo su 409 de siempre.
+    reembolsar(pago.transaccionId).catch((errorReembolso) => {
+      console.error('No se pudo reembolsar un cobro de un pedido fallido:', errorReembolso.message);
+    });
+    throw error;
+  }
+
+  // Semana 12, reto 2: con un pedido nuevo el reporte guardado deja de ser verdad.
+  // Después del commit, sin await: si Redis falla, la venta no se entera.
+  borrar(claveVentasHoy()).catch((error) => {
+    console.error('No se pudo invalidar la caché de ventas:', error.message);
   });
 
   // Fuera de la transacción: si el correo falla, el pedido ya quedó creado (no se revierte por esto).

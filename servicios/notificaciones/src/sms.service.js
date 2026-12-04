@@ -1,4 +1,4 @@
-// src/services/sms.service.js — avisa por SMS cuando el pedido pasa a LISTO.
+// servicios/notificaciones/src/sms.service.js — avisa por SMS cuando el pedido pasa a LISTO (movido del core en la semana 11).
 // Dos implementaciones de la misma interfaz enviarSms(telefono, mensaje):
 // simulada (siempre disponible, no requiere cuenta) y Twilio (real).
 // Cuál se usa lo decide SMS_PROVIDER en .env, igual que el correo decide por SMTP_*.

@@ -1,9 +1,9 @@
 // src/controllers/reportes.controller.js
-import * as pedidosServicio from '../services/pedidos.service.js';
+import * as servicio from '../services/reportes.service.js';
 
 export async function ventasDia(req, res, next) {
   try {
-    res.json(await pedidosServicio.ventasDia());
+    res.json(await servicio.ventasDelDiaConCache()); // semana 12: primero Redis
   } catch (error) {
     next(error);
   }

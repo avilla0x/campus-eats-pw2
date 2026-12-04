@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "CampusEats - Semanas 11 y 12 (por el gateway)",
+    "description": "Todo entra por el gateway (http://localhost:3000). Antes: docker compose up --build -d y docker compose exec core npx prisma db seed. Correr en orden.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "token_admin", "value": "" },
+    { "key": "token_cliente", "value": "" },
+    { "key": "almuerzo_id", "value": "" },
+    { "key": "empanada_id", "value": "" },
+    { "key": "pedido_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Salud de todo el sistema",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+        "pm.test('Todo ok', () => Object.values(pm.response.json().servicios).forEach(s => pm.expect(s).to.equal('ok')));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{base_url}}/salud" }
+    },
+    {
+      "name": "Login ADMIN",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('token_admin', pm.response.json().token);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"admin@campuseats.co\", \"password\": \"admin1234\" }" },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Login CLIENTE",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('token_cliente', pm.response.json().token);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"ana@ucaldas.edu.co\", \"password\": \"ana12345\" }" },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Productos (guarda ids)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+        "const cuerpo = pm.response.json();",
+        "const lista = cuerpo.datos ?? cuerpo;",
+        "pm.collectionVariables.set('almuerzo_id', lista.find(p => p.nombre.startsWith('Almuerzo')).id);",
+        "pm.collectionVariables.set('empanada_id', lista.find(p => p.nombre === 'Empanada').id);"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/productos" }
+    },
+    {
+      "name": "Pedido aprobado: 2 almuerzos + 3 empanadas",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+        "const pedido = pm.response.json();",
+        "pm.collectionVariables.set('pedido_id', pedido.id);",
+        "pm.test('Total 30000 y con pagoRef', () => { pm.expect(pedido.total).to.equal(30000); pm.expect(pedido.pagoRef).to.be.a('string'); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_cliente}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"items\": [ { \"productoId\": {{almuerzo_id}}, \"cantidad\": 2 }, { \"productoId\": {{empanada_id}}, \"cantidad\": 3 } ] }" },
+        "url": "{{base_url}}/api/pedidos"
+      }
+    },
+    {
+      "name": "Cambiar estado (dispara el evento de tiempo real)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"estado\": \"PREPARANDO\" }" },
+        "url": "{{base_url}}/api/pedidos/{{pedido_id}}/estado",
+        "description": "El evento pedido:estado se observa abriendo http://localhost:3000/cliente.html con el token del cliente."
+      }
+    },
+    {
+      "name": "Pago rechazado: 9 almuerzos",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 402', () => pm.response.to.have.status(402));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_cliente}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"items\": [ { \"productoId\": {{almuerzo_id}}, \"cantidad\": 9 } ] }" },
+        "url": "{{base_url}}/api/pedidos"
+      }
+    },
+    {
+      "name": "Reporte (puede venir de postgres o de cache)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+        "url": "{{base_url}}/api/reportes/ventas-dia"
+      }
+    },
+    {
+      "name": "Reporte repetido: sale de Redis",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+        "pm.test('origen cache', () => pm.expect(pm.response.json().origen).to.equal('cache'));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+        "url": "{{base_url}}/api/reportes/ventas-dia"
+      }
+    },
+    {
+      "name": "Pedido nuevo (invalida la caché)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_cliente}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"items\": [ { \"productoId\": {{empanada_id}}, \"cantidad\": 1 } ] }" },
+        "url": "{{base_url}}/api/pedidos"
+      }
+    },
+    {
+      "name": "Reporte tras el pedido: vuelve a postgres",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+        "pm.test('origen postgres', () => pm.expect(pm.response.json().origen).to.equal('postgres'));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+        "url": "{{base_url}}/api/reportes/ventas-dia"
+      }
+    },
+    {
+      "name": "Precio en dólares (servicio externo)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/productos/{{almuerzo_id}}/precio-usd" }
+    },
+    {
+      "name": "Notificaciones no existe por el gateway",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+      ] } }],
+      "request": { "method": "POST", "header": [], "url": "{{base_url}}/notificaciones/sms" }
+    }
+  ]
+}

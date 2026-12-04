@@ -42,6 +42,7 @@ export type PedidoMinAggregateOutputType = {
   id: number | null
   estado: $Enums.EstadoPedido | null
   total: number | null
+  pagoRef: string | null
   creadoEn: Date | null
   usuarioId: number | null
 }
@@ -50,6 +51,7 @@ export type PedidoMaxAggregateOutputType = {
   id: number | null
   estado: $Enums.EstadoPedido | null
   total: number | null
+  pagoRef: string | null
   creadoEn: Date | null
   usuarioId: number | null
 }
@@ -58,6 +60,7 @@ export type PedidoCountAggregateOutputType = {
   id: number
   estado: number
   total: number
+  pagoRef: number
   creadoEn: number
   usuarioId: number
   _all: number
@@ -80,6 +83,7 @@ export type PedidoMinAggregateInputType = {
   id?: true
   estado?: true
   total?: true
+  pagoRef?: true
   creadoEn?: true
   usuarioId?: true
 }
@@ -88,6 +92,7 @@ export type PedidoMaxAggregateInputType = {
   id?: true
   estado?: true
   total?: true
+  pagoRef?: true
   creadoEn?: true
   usuarioId?: true
 }
@@ -96,6 +101,7 @@ export type PedidoCountAggregateInputType = {
   id?: true
   estado?: true
   total?: true
+  pagoRef?: true
   creadoEn?: true
   usuarioId?: true
   _all?: true
@@ -191,6 +197,7 @@ export type PedidoGroupByOutputType = {
   id: number
   estado: $Enums.EstadoPedido
   total: number
+  pagoRef: string | null
   creadoEn: Date
   usuarioId: number
   _count: PedidoCountAggregateOutputType | null
@@ -222,6 +229,7 @@ export type PedidoWhereInput = {
   id?: Prisma.IntFilter<"Pedido"> | number
   estado?: Prisma.EnumEstadoPedidoFilter<"Pedido"> | $Enums.EstadoPedido
   total?: Prisma.IntFilter<"Pedido"> | number
+  pagoRef?: Prisma.StringNullableFilter<"Pedido"> | string | null
   creadoEn?: Prisma.DateTimeFilter<"Pedido"> | Date | string
   usuarioId?: Prisma.IntFilter<"Pedido"> | number
   usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
@@ -232,6 +240,7 @@ export type PedidoOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  pagoRef?: Prisma.SortOrderInput | Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
   usuario?: Prisma.UsuarioOrderByWithRelationInput
@@ -245,6 +254,7 @@ export type PedidoWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PedidoWhereInput | Prisma.PedidoWhereInput[]
   estado?: Prisma.EnumEstadoPedidoFilter<"Pedido"> | $Enums.EstadoPedido
   total?: Prisma.IntFilter<"Pedido"> | number
+  pagoRef?: Prisma.StringNullableFilter<"Pedido"> | string | null
   creadoEn?: Prisma.DateTimeFilter<"Pedido"> | Date | string
   usuarioId?: Prisma.IntFilter<"Pedido"> | number
   usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
@@ -255,6 +265,7 @@ export type PedidoOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  pagoRef?: Prisma.SortOrderInput | Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
   _count?: Prisma.PedidoCountOrderByAggregateInput
@@ -271,6 +282,7 @@ export type PedidoScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Pedido"> | number
   estado?: Prisma.EnumEstadoPedidoWithAggregatesFilter<"Pedido"> | $Enums.EstadoPedido
   total?: Prisma.IntWithAggregatesFilter<"Pedido"> | number
+  pagoRef?: Prisma.StringNullableWithAggregatesFilter<"Pedido"> | string | null
   creadoEn?: Prisma.DateTimeWithAggregatesFilter<"Pedido"> | Date | string
   usuarioId?: Prisma.IntWithAggregatesFilter<"Pedido"> | number
 }
@@ -278,6 +290,7 @@ export type PedidoScalarWhereWithAggregatesInput = {
 export type PedidoCreateInput = {
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
   usuario: Prisma.UsuarioCreateNestedOneWithoutPedidosInput
   items?: Prisma.PedidoItemCreateNestedManyWithoutPedidoInput
@@ -287,6 +300,7 @@ export type PedidoUncheckedCreateInput = {
   id?: number
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
   usuarioId: number
   items?: Prisma.PedidoItemUncheckedCreateNestedManyWithoutPedidoInput
@@ -295,6 +309,7 @@ export type PedidoUncheckedCreateInput = {
 export type PedidoUpdateInput = {
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutPedidosNestedInput
   items?: Prisma.PedidoItemUpdateManyWithoutPedidoNestedInput
@@ -304,6 +319,7 @@ export type PedidoUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarioId?: Prisma.IntFieldUpdateOperationsInput | number
   items?: Prisma.PedidoItemUncheckedUpdateManyWithoutPedidoNestedInput
@@ -313,6 +329,7 @@ export type PedidoCreateManyInput = {
   id?: number
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
   usuarioId: number
 }
@@ -320,6 +337,7 @@ export type PedidoCreateManyInput = {
 export type PedidoUpdateManyMutationInput = {
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -327,6 +345,7 @@ export type PedidoUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarioId?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -345,6 +364,7 @@ export type PedidoCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  pagoRef?: Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
 }
@@ -359,6 +379,7 @@ export type PedidoMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  pagoRef?: Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
 }
@@ -367,6 +388,7 @@ export type PedidoMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   estado?: Prisma.SortOrder
   total?: Prisma.SortOrder
+  pagoRef?: Prisma.SortOrder
   creadoEn?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
 }
@@ -445,6 +467,7 @@ export type PedidoUpdateOneRequiredWithoutItemsNestedInput = {
 export type PedidoCreateWithoutUsuarioInput = {
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
   items?: Prisma.PedidoItemCreateNestedManyWithoutPedidoInput
 }
@@ -453,6 +476,7 @@ export type PedidoUncheckedCreateWithoutUsuarioInput = {
   id?: number
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
   items?: Prisma.PedidoItemUncheckedCreateNestedManyWithoutPedidoInput
 }
@@ -490,6 +514,7 @@ export type PedidoScalarWhereInput = {
   id?: Prisma.IntFilter<"Pedido"> | number
   estado?: Prisma.EnumEstadoPedidoFilter<"Pedido"> | $Enums.EstadoPedido
   total?: Prisma.IntFilter<"Pedido"> | number
+  pagoRef?: Prisma.StringNullableFilter<"Pedido"> | string | null
   creadoEn?: Prisma.DateTimeFilter<"Pedido"> | Date | string
   usuarioId?: Prisma.IntFilter<"Pedido"> | number
 }
@@ -497,6 +522,7 @@ export type PedidoScalarWhereInput = {
 export type PedidoCreateWithoutItemsInput = {
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
   usuario: Prisma.UsuarioCreateNestedOneWithoutPedidosInput
 }
@@ -505,6 +531,7 @@ export type PedidoUncheckedCreateWithoutItemsInput = {
   id?: number
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
   usuarioId: number
 }
@@ -528,6 +555,7 @@ export type PedidoUpdateToOneWithWhereWithoutItemsInput = {
 export type PedidoUpdateWithoutItemsInput = {
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutPedidosNestedInput
 }
@@ -536,6 +564,7 @@ export type PedidoUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarioId?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -544,12 +573,14 @@ export type PedidoCreateManyUsuarioInput = {
   id?: number
   estado?: $Enums.EstadoPedido
   total: number
+  pagoRef?: string | null
   creadoEn?: Date | string
 }
 
 export type PedidoUpdateWithoutUsuarioInput = {
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.PedidoItemUpdateManyWithoutPedidoNestedInput
 }
@@ -558,6 +589,7 @@ export type PedidoUncheckedUpdateWithoutUsuarioInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.PedidoItemUncheckedUpdateManyWithoutPedidoNestedInput
 }
@@ -566,6 +598,7 @@ export type PedidoUncheckedUpdateManyWithoutUsuarioInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   estado?: Prisma.EnumEstadoPedidoFieldUpdateOperationsInput | $Enums.EstadoPedido
   total?: Prisma.IntFieldUpdateOperationsInput | number
+  pagoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creadoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -604,6 +637,7 @@ export type PedidoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   id?: boolean
   estado?: boolean
   total?: boolean
+  pagoRef?: boolean
   creadoEn?: boolean
   usuarioId?: boolean
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
@@ -615,6 +649,7 @@ export type PedidoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   estado?: boolean
   total?: boolean
+  pagoRef?: boolean
   creadoEn?: boolean
   usuarioId?: boolean
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
@@ -624,6 +659,7 @@ export type PedidoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   estado?: boolean
   total?: boolean
+  pagoRef?: boolean
   creadoEn?: boolean
   usuarioId?: boolean
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
@@ -633,11 +669,12 @@ export type PedidoSelectScalar = {
   id?: boolean
   estado?: boolean
   total?: boolean
+  pagoRef?: boolean
   creadoEn?: boolean
   usuarioId?: boolean
 }
 
-export type PedidoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "estado" | "total" | "creadoEn" | "usuarioId", ExtArgs["result"]["pedido"]>
+export type PedidoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "estado" | "total" | "pagoRef" | "creadoEn" | "usuarioId", ExtArgs["result"]["pedido"]>
 export type PedidoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   items?: boolean | Prisma.Pedido$itemsArgs<ExtArgs>
@@ -660,6 +697,7 @@ export type $PedidoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: number
     estado: $Enums.EstadoPedido
     total: number
+    pagoRef: string | null
     creadoEn: Date
     usuarioId: number
   }, ExtArgs["result"]["pedido"]>
@@ -1090,6 +1128,7 @@ export interface PedidoFieldRefs {
   readonly id: Prisma.FieldRef<"Pedido", 'Int'>
   readonly estado: Prisma.FieldRef<"Pedido", 'EstadoPedido'>
   readonly total: Prisma.FieldRef<"Pedido", 'Int'>
+  readonly pagoRef: Prisma.FieldRef<"Pedido", 'String'>
   readonly creadoEn: Prisma.FieldRef<"Pedido", 'DateTime'>
   readonly usuarioId: Prisma.FieldRef<"Pedido", 'Int'>
 }

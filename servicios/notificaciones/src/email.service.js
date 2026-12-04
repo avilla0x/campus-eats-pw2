@@ -1,4 +1,4 @@
-// src/services/email.service.js — correos de la aplicación
+// servicios/notificaciones/src/email.service.js — correos de la aplicación (movido del core en la semana 11)
 import nodemailer from 'nodemailer';
 
 // El transporte se configura por variables de entorno:

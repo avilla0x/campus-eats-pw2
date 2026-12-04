@@ -1,0 +1,76 @@
+# docker-compose.yml — CampusEats completo con un comando (semana 12)
+# docker compose up --build   →   http://localhost:3000 (gateway) y http://localhost:8080 (Adminer)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: campuseats
+      POSTGRES_PASSWORD: campuseats
+      POSTGRES_DB: campuseats
+    volumes:
+      - datos_pg:/var/lib/postgresql/data   # los datos sobreviven a los contenedores
+    healthcheck:                            # ¿ya acepta conexiones?
+      test: ["CMD-SHELL", "pg_isready -U campuseats -d campuseats"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    # sin "ports": solo los demás contenedores la ven (en tu máquina sigue campuseats-db, en el 5433)
+
+  cache:                                    # Redis, una base clave → valor
+    image: redis:7-alpine
+    # sin "ports": igual que la base, solo existe dentro de la red
+
+  core:
+    build: .
+    env_file: .env                          # JWT_SECRET, TOKEN_INTERNO… (al arrancar, no en la imagen)
+    environment:                            # lo que cambia dentro de la red de compose (gana sobre el .env)
+      DATABASE_URL: postgresql://campuseats:campuseats@db:5432/campuseats
+      NOTIFICACIONES_URL: http://notificaciones:4002
+      PAGOS_URL: http://pagos:4003
+      REDIS_URL: redis://cache:6379
+      PORT: 4001
+      TZ: America/Bogota                    # sin esto el contenedor vive en UTC y el "hoy" del reporte cambia a las 7 p. m.
+    volumes:
+      - fotos:/app/uploads                  # las fotos de Multer también sobreviven
+    depends_on:
+      db:
+        condition: service_healthy          # espera a que la base esté LISTA, no solo encendida
+    healthcheck:                            # Alpine no trae curl, pero sí Node
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4001/salud').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s                     # las migraciones del arranque no cuentan como fallos
+
+  notificaciones:
+    build: ./servicios/notificaciones
+    env_file: ./servicios/notificaciones/.env
+
+  pagos:
+    build: ./servicios/pagos
+    env_file: ./servicios/pagos/.env
+
+  gateway:
+    build: ./servicios/gateway
+    env_file: ./servicios/gateway/.env
+    environment:
+      PORT: 3000
+      CORE_URL: http://core:4001
+      NOTIFICACIONES_URL: http://notificaciones:4002
+      PAGOS_URL: http://pagos:4003
+    ports:
+      - "3000:3000"                         # la ÚNICA puerta de CampusEats hacia tu máquina
+    depends_on:
+      core:
+        condition: service_healthy
+
+  adminer:                                  # mirar la base desde el navegador (opcional)
+    image: adminer:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  datos_pg:
+  fotos:

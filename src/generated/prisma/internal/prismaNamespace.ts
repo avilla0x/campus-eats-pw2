@@ -761,6 +761,7 @@ export const UsuarioScalarFieldEnum = {
   email: 'email',
   passwordHash: 'passwordHash',
   rol: 'rol',
+  telefono: 'telefono',
   creadoEn: 'creadoEn'
 } as const
 
@@ -785,6 +786,7 @@ export const PedidoScalarFieldEnum = {
   id: 'id',
   estado: 'estado',
   total: 'total',
+  pagoRef: 'pagoRef',
   creadoEn: 'creadoEn',
   usuarioId: 'usuarioId'
 } as const
