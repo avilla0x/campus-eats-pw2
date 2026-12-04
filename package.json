@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon --watch src src/server.js",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test": "echo \"no test specified\""
+
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",
