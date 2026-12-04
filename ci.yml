@@ -1,0 +1,36 @@
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main]        # se dispara al hacer push a main (la rama que despliega Railway)
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      # Una base de datos temporal solo para correr los tests
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4          # clona el repo
+      - uses: actions/setup-node@v4        # instala Node
+        with:
+          node-version: 24
+      - run: npm ci                        # instala dependencias exactas
+      - run: npx prisma migrate deploy     # prepara el esquema de test
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/test
+      - run: npm test                      # corre las pruebas (semana 16)
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/test
+          JWT_SECRET: secreto-de-test
